@@ -45,8 +45,8 @@
       button.setAttribute('aria-pressed', String(active));
     });
     document.title = lang === 'es'
-      ? 'Omar Gustavo Rodriguez Becerra — Ingeniero de Software y Datos'
-      : 'Omar Gustavo Rodriguez Becerra — Software & Data Engineer';
+      ? 'Omar Gustavo Rodriguez Becerra — Ingeniero de Sistemas'
+      : 'Omar Gustavo Rodriguez Becerra — Systems Engineer';
     try { localStorage.setItem('portfolio-language', lang); } catch (_) { /* Storage can be disabled. */ }
   };
 

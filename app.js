@@ -1,12 +1,30 @@
 (() => {
   const root = document.documentElement;
+  root.classList.add('js');
   const languageButtons = document.querySelectorAll('[data-language]');
   const translatable = document.querySelectorAll('[data-es][data-en]');
   const ariaTranslatable = document.querySelectorAll('[data-es-aria][data-en-aria]');
   const altTranslatable = document.querySelectorAll('[data-es-alt][data-en-alt]');
   const menuButton = document.querySelector('.menu-toggle');
   const navLinks = document.querySelector('.nav-links');
-  const header = document.querySelector('.site-header');
+  const filterButtons = document.querySelectorAll('[data-filter]');
+  const projectCards = document.querySelectorAll('.project-card[data-category]');
+  const projectCount = document.getElementById('project-count');
+
+  const setFilter = (filter) => {
+    let visible = 0;
+    projectCards.forEach((card) => {
+      const matches = filter === 'all' || card.dataset.category === filter;
+      card.hidden = !matches;
+      if (matches) visible += 1;
+    });
+    filterButtons.forEach((button) => {
+      const active = button.dataset.filter === filter;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    projectCount.textContent = `${String(visible).padStart(2, '0')} / ${String(projectCards.length).padStart(2, '0')}`;
+  };
 
   const setLanguage = (language) => {
     const lang = language === 'en' ? 'en' : 'es';
@@ -36,6 +54,10 @@
     button.addEventListener('click', () => setLanguage(button.dataset.language));
   });
 
+  filterButtons.forEach((button) => {
+    button.addEventListener('click', () => setFilter(button.dataset.filter));
+  });
+
   menuButton.addEventListener('click', () => {
     const open = menuButton.getAttribute('aria-expanded') === 'true';
     menuButton.setAttribute('aria-expanded', String(!open));
@@ -49,29 +71,9 @@
     });
   });
 
-  window.addEventListener('scroll', () => {
-    header.classList.toggle('is-scrolled', window.scrollY > 16);
-  }, { passive: true });
-
-  document.querySelectorAll('.hero .reveal').forEach((element) => element.classList.add('is-visible'));
-
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if ('IntersectionObserver' in window && !reduceMotion) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px' });
-    document.querySelectorAll('.reveal').forEach((element) => observer.observe(element));
-  } else {
-    document.querySelectorAll('.reveal').forEach((element) => element.classList.add('is-visible'));
-  }
-
   let storedLanguage;
   try { storedLanguage = localStorage.getItem('portfolio-language'); } catch (_) { storedLanguage = null; }
   setLanguage(storedLanguage || 'es');
+  setFilter('all');
   document.getElementById('current-year').textContent = new Date().getFullYear();
 })();
